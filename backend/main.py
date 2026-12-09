@@ -73,12 +73,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-# Site's production domain isn't finalized yet (see site/app/layout.tsx's own
-# metadataBase TODO), so this reads from an env var rather than hardcoding it.
-# Defaults to the Next.js dev server's own default port so `npm run dev` in
-# site/ works against a locally-running backend with zero extra config;
-# override ALLOWED_ORIGINS explicitly for any real deployment.
-_default_origins = "http://localhost:3000"
+# Override ALLOWED_ORIGINS explicitly for production deployments.
+_default_origins = (
+    "https://csair-iba.github.io,"
+    "http://localhost:8000,http://127.0.0.1:8000,"
+    "http://localhost:8001,http://127.0.0.1:8001,"
+    "http://localhost:3000,http://127.0.0.1:3000"
+)
 allowed_origins = [
     o.strip() for o in os.environ.get("ALLOWED_ORIGINS", _default_origins).split(",") if o.strip()
 ]

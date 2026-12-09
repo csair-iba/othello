@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Othello | CSAIR</title>
+  <meta name="description" content="An MCTS + CNN Othello engine, AlphaZero-style. Play against it live in the browser.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script>
+    (function () {
+      var s = "system";
+      try { s = localStorage.getItem("theme") || "system"; } catch (e) {}
+      var d = matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.themeSetting = s;
+      document.documentElement.dataset.theme = s === "system" ? (d ? "dark" : "light") : s;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container nav-inner">
+      <a class="brand" href="/" aria-label="CSAIR home">
+        <img class="brand-logo logo-light" src="assets/brand/wordmark.svg" alt="CSAIR" width="94" height="22">
+        <img class="brand-logo logo-dark" src="assets/brand/wordmark-dark.svg" alt="CSAIR" width="94" height="22">
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/projects/">Projects</a>
+          <a href="/people/">People</a>
+          <a href="/blogs/">Blog</a>
+          <a href="https://github.com/csair-iba/othello" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+        </nav>
+
+        <div class="nav-controls">
+          <button class="icon-btn theme-toggle" type="button" title="Change theme" aria-label="Change theme">
+            <svg class="icon-system" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.173 14.83a4 4 0 1 1 5.657 -5.657"/>
+              <path d="M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914"/>
+              <path d="M3 12h1"/><path d="M12 3v1"/><path d="M5.6 5.6l.7 .7"/><path d="M3 21l18 -18"/>
+            </svg>
+            <svg class="icon-light" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 19a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"/>
+              <path d="M18.313 16.91l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.218 -1.567l.102 .07z"/>
+              <path d="M7.007 16.993a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"/>
+              <path d="M4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"/>
+              <path d="M21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"/>
+              <path d="M6.213 4.81l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.217 -1.567l.102 .07z"/>
+              <path d="M19.107 4.893a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"/>
+              <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"/>
+              <path d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"/>
+            </svg>
+            <svg class="icon-dark" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1.992a10 10 0 1 0 9.236 13.838c.341 -.82 -.476 -1.644 -1.298 -1.31a6.5 6.5 0 0 1 -6.864 -10.787l.077 -.08c.551 -.63 .113 -1.653 -.758 -1.653h-.266l-.068 -.006l-.06 -.002z"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro-section">
+      <h1>Othello</h1>
+      <p class="intro-subtitle">An MCTS + CNN Othello engine, AlphaZero-style. Play against it below.</p>
+      <p class="intro-byline">
+        Built by
+        <a href="https://syedtaha22.github.io" target="_blank" rel="noopener noreferrer">Syed Taha</a>,
+        <a href="https://www.linkedin.com/in/hamnasajid/" target="_blank" rel="noopener noreferrer">Hamna Sajid</a>,
+        and
+        <a href="https://www.linkedin.com/in/hadiya-muneeb-b00120370/" target="_blank" rel="noopener noreferrer">Hadiya Muneeb</a>.
+      </p>
+    </section>
+
+    <div class="play-grid">
+      <aside class="side-col side-left">
+        <div id="model-card" class="side-panel" hidden>
+          <h3 class="side-heading">About this model</h3>
+          <dl class="model-dl">
+            <div class="model-row">
+              <dt>Architecture</dt>
+              <dd id="model-arch"></dd>
+            </div>
+            <div class="model-row">
+              <dt>Version</dt>
+              <dd id="model-version"></dd>
+            </div>
+            <div class="model-row">
+              <dt>Parameters</dt>
+              <dd id="model-params"></dd>
+            </div>
+          </dl>
+          <p class="model-note">
+            Distilled from a larger teacher network (~18.7M parameters) via a KL-divergence loss
+            on the teacher&apos;s own move probabilities and value estimates, rather than trained
+            from self-play directly.
+          </p>
+        </div>
+      </aside>
+
+      <div class="board-col">
+        <div class="status-bar">
+          <div class="score-badge" id="badge-black" aria-label="Black: 2">
+            <span class="score-dot score-dot-black" aria-hidden="true"></span>
+            <span id="score-black" class="score-count">2</span>
+          </div>
+          <span id="status-text" class="status-text" role="status" aria-live="polite">Your move.</span>
+          <div class="score-badge" id="badge-white" aria-label="White: 2">
+            <span class="score-dot score-dot-white" aria-hidden="true"></span>
+            <span id="score-white" class="score-count">2</span>
+          </div>
+        </div>
+
+        <div id="board" class="othello-board" role="grid" aria-label="Othello board"></div>
+
+        <div class="board-actions">
+          <button id="new-game-btn" class="new-game-btn" type="button">New game</button>
+        </div>
+      </div>
+
+      <aside class="side-col side-right">
+        <div class="side-panel">
+          <h3 class="side-heading">Settings</h3>
+
+          <div class="settings-fields">
+            <div class="field-group">
+              <span class="field-label" id="label-play-as">Play as</span>
+              <div class="dropdown" id="dropdown-play-as" data-value="-1">
+                <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="label-play-as dropdown-play-as-text">
+                  <span id="dropdown-play-as-text" class="dropdown-text">Black (moves first)</span>
+                  <svg aria-hidden="true" viewBox="0 0 12 8" class="dropdown-chevron">
+                    <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="dropdown-menu" role="listbox" hidden>
+                  <button type="button" class="dropdown-option is-selected" role="option" aria-selected="true" data-value="-1">Black (moves first)</button>
+                  <button type="button" class="dropdown-option" role="option" aria-selected="false" data-value="1">White</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="field-group">
+              <span class="field-label">MCTS simulations</span>
+              <input id="mcts-sims" class="number-field" type="number" min="1" max="5000" step="1" value="500">
+            </label>
+
+            <div class="field-group">
+              <span class="field-label" id="label-cpuct-type">c_puct scaling</span>
+              <div class="dropdown" id="dropdown-cpuct-type" data-value="static">
+                <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="label-cpuct-type dropdown-cpuct-type-text">
+                  <span id="dropdown-cpuct-type-text" class="dropdown-text">Static</span>
+                  <svg aria-hidden="true" viewBox="0 0 12 8" class="dropdown-chevron">
+                    <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="dropdown-menu" role="listbox" hidden>
+                  <button type="button" class="dropdown-option is-selected" role="option" aria-selected="true" data-value="static">Static</button>
+                  <button type="button" class="dropdown-option" role="option" aria-selected="false" data-value="increment">Increment (starts low, rises toward c_puct)</button>
+                  <button type="button" class="dropdown-option" role="option" aria-selected="false" data-value="decrement">Decrement (starts at c_puct, decays toward 0.5)</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="field-group">
+              <span class="field-label">c_puct value</span>
+              <input id="cpuct-val" class="number-field" type="number" min="0.1" max="5" step="0.1" value="1.5">
+            </label>
+
+            <div class="toggles-section">
+              <div class="toggle-item">
+                <label class="toggle-row">
+                  <span>Show move hints</span>
+                  <span class="switch">
+                    <input id="move-hints" type="checkbox" checked>
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-thumb" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <p class="toggle-caption">Marks every square you can legally play.</p>
+              </div>
+
+              <div class="toggle-item">
+                <label class="toggle-row">
+                  <span>Show AI hints</span>
+                  <span class="switch">
+                    <input id="ai-hints" type="checkbox">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-thumb" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <p class="toggle-caption">Shades squares by how strongly the AI recommends them for your move.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="diagnostics-section">
+      <h2>Search diagnostics</h2>
+      <div id="diagnostics-grid" class="diagnostics-grid">
+        <div class="chart-block">
+          <h3>Response time</h3>
+          <p class="chart-subtitle">How long each of the AI&apos;s searches took, move by move.</p>
+          <div id="timing-chart" class="chart-wrap"></div>
+        </div>
+
+        <div id="cpuct-chart-block" class="chart-block" hidden>
+          <h3>c_puct schedule</h3>
+          <p id="cpuct-chart-subtitle" class="chart-subtitle">
+            How c_puct itself changes as a position gets visited more, given the current increment setting and c_puct value.
+          </p>
+          <div id="cpuct-chart" class="chart-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <h2>About the engine</h2>
+      <p>
+        Othello has far too many possible positions to search exhaustively, so this engine
+        narrows the search the way AlphaZero does (Silver et al., 2018): Monte Carlo Tree
+        Search (Browne et al., 2012) explores a handful of promising lines instead of every
+        line, guided by a neural network that looks at a position and predicts two things,
+        which moves look worth exploring and who&apos;s likely winning. The search spends more
+        time on lines the network rates highly, the same way a strong player prunes bad
+        options instinctively before calculating deeply into good ones.
+      </p>
+      <p>
+        The network was trained entirely through self-play, no human games involved: it plays
+        against itself repeatedly, and each game becomes training data for a slightly
+        stronger version. The settings panel controls the search directly:
+        <strong>MCTS simulations</strong> is how many lines it explores before committing to a
+        move, <strong>c_puct value</strong> and <strong>c_puct scaling</strong> control how
+        much it favors exploring new ideas over trusting what it already knows,
+        <strong>move hints</strong> marks every square you&apos;re legally allowed to play, and
+        <strong>AI hints</strong> shades those squares by how strongly the AI recommends each
+        one. Read the full technical write-up on the
+        <a href="/blogs/othello-engine-architecture/">CSAIR blog</a>.
+      </p>
+
+      <h3>References</h3>
+      <ol class="references-list">
+        <li>
+          Taha, S. <em>othello-engine</em> [Source code]. GitHub.
+          <a href="https://github.com/syedtaha22/othello-engine" target="_blank" rel="noopener noreferrer">https://github.com/syedtaha22/othello-engine</a>
+          (the original engine, including the self-play training loop this deployment&apos;s network was produced by).
+        </li>
+        <li>
+          Browne, C. B., Powley, E., Whitehouse, D., Lucas, S. M., Cowling, P. I.,
+          Rohlfshagen, P., Tavener, S., Perez, D., Samothrakis, S., &amp; Colton, S. (2012). A
+          survey of Monte Carlo tree search methods.
+          <em>IEEE Transactions on Computational Intelligence and AI in Games</em>, 4(1), 1&ndash;43.
+          <a href="https://doi.org/10.1109/TCIAIG.2012.2186810" target="_blank" rel="noopener noreferrer">doi:10.1109/TCIAIG.2012.2186810</a>
+        </li>
+        <li>
+          Silver, D., Hubert, T., Schrittwieser, J., et al. (2018). A general reinforcement
+          learning algorithm that masters chess, shogi, and Go through self-play.
+          <em>Science</em>, 362, 1140&ndash;1144.
+          <a href="https://doi.org/10.1126/science.aar6404" target="_blank" rel="noopener noreferrer">doi:10.1126/science.aar6404</a>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="nav-container footer-inner">
+      <span>&copy; 2026 CSAIR, Institute of Business Administration, Karachi.</span>
+      <div class="footer-links">
+        <a href="/blogs/">Blog</a>
+        <a href="/projects/">Projects</a>
+        <a href="/people/">People</a>
+        <a href="https://github.com/csair-iba/othello" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/theme.js"></script>
+  <script src="js/othello.js"></script>
+</body>
+</html>
