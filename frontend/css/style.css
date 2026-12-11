@@ -16,34 +16,34 @@
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #f8fafc;
-  --ink: #0f172a;
-  --muted: #475569;
-  --faint: #94a3b8;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --accent: #0386d6;
-  --accent-hover: #026fb3;
-  --accent-dim: rgba(3, 134, 214, 0.12);
-  --shadow-menu: 0 8px 24px rgba(15, 23, 42, 0.1);
+  --bg: #eff1f5;
+  --surface: #e6e9ef;
+  --ink: #2c2f42;
+  --muted: #5c5f77;
+  --faint: #8c8fa1;
+  --line: #ccd0da;
+  --line-strong: #bcc0cc;
+  --accent: #6e012f;
+  --accent-hover: #8f0a42;
+  --accent-dim: rgba(110, 1, 47, 0.1);
+  --shadow-menu: 0 8px 24px rgba(44, 47, 66, 0.12);
   --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d1117;
-  --surface: #161b22;
-  --ink: #e6edf3;
-  --muted: #8b949e;
-  --faint: #6e7681;
-  --line: #30363d;
-  --line-strong: #484f58;
-  --accent: #38bdf8;
-  --accent-hover: #7dd3fc;
-  --accent-dim: rgba(56, 189, 248, 0.16);
-  --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --bg: #303446;
+  --surface: #292c3c;
+  --ink: #e2e6f5;
+  --muted: #a5adce;
+  --faint: #737994;
+  --line: #454a63;
+  --line-strong: #585e7a;
+  --accent: #f0b83a;
+  --accent-hover: #f7cd6b;
+  --accent-dim: rgba(240, 184, 58, 0.16);
+  --shadow-menu: 0 8px 24px rgba(15, 18, 28, 0.4);
 }
 
 *, *::before, *::after {
@@ -476,7 +476,7 @@ img {
 }
 
 :root[data-theme="dark"] .new-game-btn {
-  color: #0d1117;
+  color: #232634;
 }
 
 /* Settings controls (Dropdown, NumberField, Toggle) */
