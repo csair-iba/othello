@@ -498,7 +498,8 @@
 
       if (highlighted) {
         var alpha = Math.min(0.2 + hintProb * 0.7, 0.9);
-        cell.style.background = "rgba(234, 179, 8, " + alpha.toFixed(3) + ")";
+        var tint = "rgba(229, 166, 26, " + alpha.toFixed(3) + ")";
+        cell.style.background = "linear-gradient(" + tint + ", " + tint + "), var(--board-cell)";
       }
 
       if (value !== 0) {
